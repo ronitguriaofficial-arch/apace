@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Rocket Builder — Engineer The Future</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#00010d;--abyss:#010420;--deep:#030c2e;--panel:#060f3a;
+  --c1:#00e5ff;--c2:#0099bb;--c3:#00405a;
+  --p1:#ff2d6b;--p2:#ff85a8;
+  --v1:#aaff00;--v2:#d4ff66;
+  --g1:#ffcc00;--g2:#ffe680;--go:#00ffaa;
+  --b0:rgba(0,229,255,.04);--b1:rgba(0,229,255,.10);
+  --b2:rgba(0,229,255,.22);--b3:rgba(0,229,255,.45);
+  --t1:#dff4ff;--t2:#7ab8cc;--t3:#345566;--t4:#1a2d38;
+  --gh:'Orbitron',sans-serif;--gb:'Rajdhani',sans-serif;--gm:'Share Tech Mono',monospace;
+  --gc1:0 0 16px rgba(0,229,255,.55),0 0 48px rgba(0,229,255,.18);
+  --gcp:0 0 16px rgba(255,45,107,.55),0 0 48px rgba(255,45,107,.18);
+  --gcv:0 0 16px rgba(170,255,0,.55),0 0 48px rgba(170,255,0,.18);
+  --gcg:0 0 16px rgba(255,204,0,.55),0 0 48px rgba(255,204,0,.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--t1);font-family:var(--gb);font-weight:300;overflow-x:hidden}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.hex-tex{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104'%3E%3Cpath d='M30 2L58 18v36L30 70 2 54V18z' fill='none' stroke='%2300e5ff' stroke-width='.6'/%3E%3C/svg%3E");background-size:60px 104px}
+.scan-line{position:fixed;left:0;right:0;top:-3px;height:2px;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent,var(--c1),transparent);opacity:.25;animation:scan 10s linear infinite}
+@keyframes scan{to{top:100vh}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:999;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 52px;background:rgba(0,1,13,.82);border-bottom:1px solid var(--b1);backdrop-filter:blur(28px)}
+nav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c1) 40%,var(--p1) 60%,transparent);opacity:.3}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+.logo-hex{width:44px;height:44px;flex-shrink:0}
+.logo-name{font-family:var(--gh);font-size:15px;font-weight:900;letter-spacing:.18em;color:var(--c1);text-shadow:var(--gc1)}
+.logo-tag{font-family:var(--gm);font-size:8px;letter-spacing:.24em;color:var(--t3);text-transform:uppercase;margin-top:3px}
+.nav-links{display:flex;gap:36px}
+.nav-a{font-family:var(--gm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);text-decoration:none;transition:color .2s}
+.nav-a:hover{color:var(--c1)}
+.nav-r{display:flex;align-items:center;gap:18px}
+.status-pill{display:flex;align-items:center;gap:7px;font-family:var(--gm);font-size:8px;letter-spacing:.16em;color:var(--go)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--go);box-shadow:0 0 8px var(--go),0 0 18px rgba(0,255,170,.3);animation:blink 1.8s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-btn{font-family:var(--gh);font-size:9px;font-weight:700;letter-spacing:.15em;padding:9px 22px;border:1px solid var(--c1);color:var(--c1);background:transparent;cursor:pointer;text-decoration:none;text-transform:uppercase;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);position:relative;overflow:hidden;transition:color .25s;display:inline-flex;align-items:center}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--c1);transform:translateX(-102%);transition:transform .25s ease}
+.nav-btn:hover::before{transform:translateX(0)}
+.nav-btn:hover{color:var(--void)}
+.nav-btn span{position:relative;z-index:1}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:140px 48px 80px;overflow:hidden}
+.rings{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none}
+.ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--b1)}
+.ring:nth-child(1){width:960px;height:960px}
+.ring:nth-child(2){width:700px;height:700px;border-color:rgba(255,45,107,.06);border-style:dashed;animation:rspin 30s linear infinite}
+.ring:nth-child(3){width:460px;height:460px;animation:rspin 18s linear infinite reverse}
+.ring:nth-child(4){width:240px;height:240px;border-color:rgba(0,229,255,.15)}
+.ring::after{content:'';position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:var(--gc1)}
+.ring:nth-child(2)::after{background:var(--p1);box-shadow:var(--gcp)}
+.ring:nth-child(3)::after{background:var(--v1);box-shadow:var(--gcv);top:auto;bottom:-4px;left:auto;right:-4px}
+.ring:nth-child(4)::after{display:none}
+@keyframes rspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 0%,transparent 100%)}
+.hc{position:absolute;width:56px;height:56px;pointer-events:none}
+.hc::before,.hc::after{content:'';position:absolute;background:var(--c1)}
+.hc::before{width:100%;height:1px}.hc::after{width:1px;height:100%}
+.hc.tl{top:90px;left:44px}.hc.tl::before{top:0;left:0}.hc.tl::after{top:0;left:0}
+.hc.tr{top:90px;right:44px}.hc.tr::before{top:0;right:0}.hc.tr::after{top:0;right:0}
+.hc.bl{bottom:44px;left:44px}.hc.bl::before{bottom:0;left:0}.hc.bl::after{bottom:0;left:0}
+.hc.br{bottom:44px;right:44px}.hc.br::before{bottom:0;right:0}.hc.br::after{bottom:0;right:0}
+.h-eye{font-family:var(--gm);font-size:9px;letter-spacing:.28em;color:var(--c1);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:16px;opacity:0;animation:fu .8s ease .1s forwards}
+.h-eye::before,.h-eye::after{content:'';height:1px;width:44px;background:var(--c1);opacity:.5}
+.h-title{font-family:var(--gh);font-weight:900;line-height:.88;letter-spacing:.04em;text-align:center;margin-bottom:14px;font-size:clamp(62px,12vw,148px);opacity:0;animation:fu .9s ease .3s forwards}
+.h-t1{display:block;color:var(--t1)}
+.h-t2{display:block;color:transparent;-webkit-text-stroke:1.5px var(--c1);position:relative}
+.h-t2-glow{position:absolute;inset:0;color:var(--c1);opacity:.12;filter:blur(12px);pointer-events:none}
+.h-t3{display:block;color:var(--p1);text-shadow:var(--gcp)}
+.h-sub{font-family:var(--gh);font-size:clamp(12px,1.8vw,20px);font-weight:400;letter-spacing:.4em;color:var(--t2);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:fu .8s ease .5s forwards}
+.h-desc{font-size:16px;line-height:1.9;color:var(--t2);max-width:560px;text-align:center;margin:0 auto 44px;font-weight:300;opacity:0;animation:fu .8s ease .65s forwards}
+.h-desc em{color:var(--c1);font-style:normal}
+.h-btns{display:flex;gap:16px;justify-content:center;opacity:0;animation:fu .8s ease .85s forwards}
+.btn-c{font-family:var(--gh);font-size:11px;font-weight:700;letter-spacing:.16em;padding:15px 40px;background:var(--c1);color:var(--void);border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;text-transform:uppercase;clip-path:polygon(14px 0%,100% 0%,calc(100% - 14px) 100%,0% 100%);transition:all .25s}
+.btn-c::after{content:'▶';font-size:9px}
+.btn-c:hover{background:var(--c2);transform:translateY(-3px);box-shadow:var(--gc1)}
+.btn-g{font-family:var(--gh);font-size:11px;font-weight:600;letter-spacing:.14em;padding:14px 36px;background:transparent;color:var(--t1);border:1px solid var(--b2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;text-transform:uppercase;transition:all .25s;clip-path:polygon(14px 0%,100% 0%,calc(100% - 14px) 100%,0% 100%)}
+.btn-g:hover{border-color:var(--c1);color:var(--c1);box-shadow:var(--gc1);transform:translateY(-3px)}
+.hstats{display:flex;gap:0;margin-top:72px;border:1px solid var(--b1);opacity:0;animation:fu .8s ease 1.05s forwards}
+.hs{flex:1;padding:22px 30px;text-align:center;border-right:1px solid var(--b1);position:relative;transition:background .25s}
+.hs:last-child{border-right:none}
+.hs:hover{background:var(--b0)}
+.hs::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:1px;background:var(--c1);transition:width .35s;box-shadow:var(--gc1)}
+.hs:hover::before{width:70%}
+.hsn{font-family:var(--gh);font-size:38px;font-weight:900;color:var(--c1);text-shadow:var(--gc1);line-height:1}
+.hsu{font-size:20px;color:var(--t3)}
+.hsl{font-family:var(--gm);font-size:8px;letter-spacing:.18em;color:var(--t3);text-transform:uppercase;margin-top:5px}
+@keyframes fu{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* TICKER */
+.ticker-wrap{position:relative;z-index:1;overflow:hidden;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--abyss);padding:9px 0}
+.ticker-wrap::before,.ticker-wrap::after{content:'';position:absolute;top:0;bottom:0;width:140px;z-index:2}
+.ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--abyss),transparent)}
+.ticker-wrap::after{right:0;background:linear-gradient(-90deg,var(--abyss),transparent)}
+.ticker-track{display:flex;animation:tick 32s linear infinite;white-space:nowrap}
+.ti{font-family:var(--gm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:0 52px;color:var(--t3);display:flex;align-items:center;gap:12px}
+.ti .n{color:var(--c1)}.ti .s{color:var(--t4)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.s{position:relative;z-index:1;padding:120px 80px;max-width:1440px;margin:0 auto}
+.s.wide{max-width:100%;padding:120px 80px}
+.stag{font-family:var(--gm);font-size:8px;letter-spacing:.26em;color:var(--c1);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.stag::before{content:'<';color:var(--t4)}.stag::after{content:'/>'; color:var(--t4)}
+.sh{font-family:var(--gh);font-size:clamp(38px,5.5vw,76px);font-weight:900;line-height:.9;letter-spacing:.03em;margin-bottom:20px}
+.sh em{color:var(--c1);font-style:normal}
+.sp{font-size:15px;line-height:1.9;color:var(--t2);max-width:520px;font-weight:300}
+.rv{opacity:0;transform:translateY(32px);transition:opacity .85s ease,transform .85s ease}
+.rv.on{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* SIMULATORS */
+.sim-hrow{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:52px}
+.sim-bignr{font-family:var(--gh);font-size:96px;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(0,229,255,.1);line-height:1}
+.sim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.sc{padding:38px 34px 34px;background:rgba(3,12,46,.6);border:1px solid var(--b1);position:relative;overflow:hidden;cursor:pointer;transition:all .3s;backdrop-filter:blur(10px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.cp1::before{background:var(--p1);box-shadow:var(--gcp)}
+.sc.cp2::before{background:var(--c1);box-shadow:var(--gc1)}
+.sc.cp3::before{background:var(--v1);box-shadow:var(--gcv)}
+.sc.cp4::before{background:var(--g1);box-shadow:var(--gcg)}
+.sc::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,255,.04) 0%,transparent 55%);opacity:0;transition:opacity .3s}
+.sc:hover{border-color:var(--b2);transform:translateY(-3px)}
+.sc:hover::after{opacity:1}
+.sc.span2{grid-column:span 2}
+.sc-nr{font-family:var(--gh);font-size:52px;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(0,229,255,.12);line-height:1;margin-bottom:18px;transition:all .35s}
+.sc:hover .sc-nr{color:var(--c1);-webkit-text-stroke:0;text-shadow:var(--gc1)}
+.sc-ico{width:50px;height:50px;border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px;position:relative;transition:border-color .3s}
+.sc:hover .sc-ico{border-color:var(--b2)}
+.sc-ico::after{content:'';position:absolute;bottom:-5px;right:-5px;width:10px;height:10px;border-right:1px solid var(--c1);border-bottom:1px solid var(--c1)}
+.sc-nm{font-family:var(--gh);font-size:20px;font-weight:700;letter-spacing:.05em;color:var(--t1);margin-bottom:12px}
+.sc-d{font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:18px;font-weight:300}
+.sc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sc-t{font-family:var(--gm);font-size:8px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--b1);color:var(--t3)}
+.sc-wow{padding:10px 13px;background:rgba(0,229,255,.04);border-left:2px solid var(--c1);font-size:11px;color:var(--c1);font-family:var(--gm);letter-spacing:.04em;line-height:1.5}
+.sc-wow::before{content:'⚡ '}
+
+/* STAGES */
+.stg-layout{display:grid;grid-template-columns:1fr 380px;gap:80px;align-items:start}
+.stg-list{display:flex;flex-direction:column;gap:0;margin-top:44px}
+.stg-row{display:flex;align-items:center;gap:22px;padding:17px 0;border-bottom:1px solid var(--b1);cursor:pointer;transition:all .25s;position:relative}
+.stg-row:first-child{border-top:1px solid var(--b1)}
+.stg-row::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:3px;height:0;background:var(--c1);box-shadow:var(--gc1);transition:height .3s}
+.stg-row:hover::before{height:55%}
+.stg-n{font-family:var(--gh);font-size:30px;font-weight:900;color:var(--t4);min-width:58px;transition:all .25s}
+.stg-row:hover .stg-n{color:var(--c1);text-shadow:var(--gc1)}
+.stg-nm{font-size:15px;font-weight:600;color:var(--t1);margin-bottom:3px;transition:color .25s}
+.stg-row:hover .stg-nm{color:var(--c1)}
+.stg-d{font-size:12px;color:var(--t3);line-height:1.4}
+.stg-ar{margin-left:auto;font-family:var(--gm);color:var(--t4);transition:all .25s}
+.stg-row:hover .stg-ar{color:var(--c1);transform:translateX(5px)}
+.rkv{position:sticky;top:100px;display:flex;align-items:center;justify-content:center;height:560px}
+.rk-rings{position:absolute;top:50%;left:50%}
+.rk-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--b1)}
+.rk-ring:nth-child(1){width:440px;height:440px;animation:rspin 22s linear infinite}
+.rk-ring:nth-child(2){width:320px;height:320px;border-color:rgba(255,45,107,.07);border-style:dashed;animation:rspin 14s linear infinite reverse}
+.rk-ring::after{content:'';position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:var(--gc1)}
+.rk-ring:nth-child(2)::after{background:var(--p1);box-shadow:var(--gcp);top:auto;bottom:-4px;left:auto;right:-4px}
+
+/* CAREERS */
+.cr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:52px}
+.cr{padding:38px 32px;background:rgba(3,12,46,.55);border:1px solid var(--b1);position:relative;cursor:pointer;transition:all .3s;overflow:hidden;backdrop-filter:blur(10px)}
+.cr::before{content:attr(data-i);position:absolute;bottom:-8px;right:12px;font-family:var(--gh);font-size:96px;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(0,229,255,.05);line-height:1;pointer-events:none}
+.cr:hover{border-color:var(--b2)}
+.cr-bar{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--c1);box-shadow:var(--gc1);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.cr:hover .cr-bar{transform:scaleX(1)}
+.cr-ico{font-size:34px;margin-bottom:18px;display:block}
+.cr-nm{font-family:var(--gh);font-size:19px;font-weight:700;letter-spacing:.05em;color:var(--t1);margin-bottom:5px}
+.cr-role{font-family:var(--gm);font-size:8px;letter-spacing:.15em;color:var(--c1);text-transform:uppercase;margin-bottom:15px}
+.cr-d{font-size:13px;color:var(--t2);line-height:1.75;margin-bottom:18px;font-weight:300}
+.cr-sal{font-family:var(--gm);font-size:11px;color:var(--go);letter-spacing:.06em}
+
+/* LEADERBOARD */
+.lb-lay{display:grid;grid-template-columns:1fr 440px;gap:56px;align-items:start}
+.lb-panel{background:rgba(3,12,46,.7);border:1px solid var(--b1);overflow:hidden;backdrop-filter:blur(16px)}
+.lb-head{padding:14px 22px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;background:rgba(0,229,255,.03)}
+.lbhd{width:8px;height:8px;border-radius:50%}
+.lb-htitle{font-family:var(--gm);font-size:9px;letter-spacing:.16em;color:var(--t2);text-transform:uppercase}
+.lb-row{display:grid;grid-template-columns:44px 1fr 110px 52px;align-items:center;padding:13px 22px;border-bottom:1px solid var(--b1);transition:background .15s;gap:0}
+.lb-row:hover{background:var(--b0)}.lb-row:last-child{border-bottom:none}
+.lb-rk{font-family:var(--gh);font-size:15px;font-weight:700}
+.lb-rk.r1{color:var(--g1);text-shadow:var(--gcg)}.lb-rk.r2{color:#b8c8d0}.lb-rk.r3{color:#ff8c6b}
+.lb-rk.rn{color:var(--t4);font-size:11px;font-family:var(--gm)}
+.lb-av{width:30px;height:30px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:var(--gm);font-size:10px;font-weight:700;flex-shrink:0;margin-right:12px}
+.lb-nw{display:flex;align-items:center}
+.lb-un{font-size:13px;color:var(--t1);font-weight:400}
+.lb-co{font-family:var(--gm);font-size:8px;color:var(--t4);letter-spacing:.1em;margin-top:2px}
+.lb-xp{font-family:var(--gh);font-size:12px;color:var(--g1);text-align:right;letter-spacing:.03em}
+.lb-st{font-family:var(--gm);font-size:9px;color:var(--t3);text-align:center}
+.lb-you{background:rgba(0,229,255,.03);opacity:.5}
+.lb-you .lb-un{color:var(--c1)}
+.lb-side{display:flex;flex-direction:column;gap:16px}
+.lb-rank-big{font-family:var(--gh);font-size:72px;font-weight:900;color:var(--c1);text-shadow:var(--gc1);line-height:1}
+.lb-rank-sub{font-family:var(--gm);font-size:9px;letter-spacing:.14em;color:var(--t3)}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-c{background:rgba(3,12,46,.7);border:1px solid var(--b1);padding:14px 16px;backdrop-filter:blur(10px)}
+.mini-l{font-family:var(--gm);font-size:8px;letter-spacing:.13em;color:var(--t4);text-transform:uppercase;margin-bottom:5px}
+.mini-v{font-family:var(--gh);font-size:22px;font-weight:700}
+.wc-card{background:rgba(3,12,46,.7);border:1px solid var(--b1);padding:24px;backdrop-filter:blur(10px)}
+.wc-tag{font-family:var(--gm);font-size:8px;letter-spacing:.18em;color:var(--p1);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.wc-tag::before{content:'';width:20px;height:1px;background:var(--p1)}
+.wc-nm{font-family:var(--gh);font-size:17px;font-weight:700;color:var(--t1);margin-bottom:7px;letter-spacing:.04em}
+.wc-d{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:16px;font-weight:300}
+.wc-bar-bg{height:3px;background:var(--b1);border-radius:2px;margin-bottom:7px;overflow:hidden}
+.wc-bar{height:100%;border-radius:2px;width:72%;background:linear-gradient(90deg,var(--p1),var(--p2));box-shadow:var(--gcp)}
+.wc-meta{display:flex;justify-content:space-between;font-family:var(--gm);font-size:8px;letter-spacing:.1em;color:var(--t3);text-transform:uppercase}
+
+/* GAMIFICATION STRIP */
+.gam-strip{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);background:var(--abyss)}
+.gam-b{padding:48px 36px;border-right:1px solid var(--b1);text-align:center;position:relative;transition:background .25s}
+.gam-b:last-child{border-right:none}
+.gam-b:hover{background:var(--b0)}
+.gam-b::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;transition:width .5s ease}
+.gam-b:nth-child(1)::after{background:var(--c1);box-shadow:var(--gc1)}
+.gam-b:nth-child(2)::after{background:var(--p1);box-shadow:var(--gcp)}
+.gam-b:nth-child(3)::after{background:var(--v1);box-shadow:var(--gcv)}
+.gam-b:nth-child(4)::after{background:var(--g1);box-shadow:var(--gcg)}
+.gam-b:hover::after{width:80%}
+.gam-n{font-family:var(--gh);font-size:56px;font-weight:900;line-height:1;margin-bottom:7px}
+.c1{color:var(--c1);text-shadow:var(--gc1)}.p1{color:var(--p1);text-shadow:var(--gcp)}
+.v1{color:var(--v1);text-shadow:var(--gcv)}.g1{color:var(--g1);text-shadow:var(--gcg)}
+.gam-l{font-family:var(--gm);font-size:8px;letter-spacing:.18em;color:var(--t3);text-transform:uppercase}
+
+/* XP SECTION */
+.xp-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:52px}
+.xp-card{background:rgba(3,12,46,.6);border:1px solid var(--b1);padding:32px;backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.xp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c1),transparent);opacity:.4}
+.xp-card-title{font-family:var(--gh);font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--t1);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.xp-card-title::before{content:'';width:3px;height:20px;background:var(--c1);box-shadow:var(--gc1)}
+.lv-list{display:flex;flex-direction:column;gap:10px}
+.lv-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--b1);transition:border-color .2s}
+.lv-item:hover{border-color:var(--b2)}
+.lv-num{font-family:var(--gh);font-size:11px;font-weight:700;color:var(--c1);min-width:28px;text-shadow:var(--gc1)}
+.lv-nm{font-size:13px;font-weight:500;color:var(--t1);flex:1}
+.lv-xp{font-family:var(--gm);font-size:9px;color:var(--g1);letter-spacing:.08em}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ach{border:1px solid var(--b1);padding:14px 12px;text-align:center;transition:all .25s;cursor:pointer}
+.ach.earned{border-color:rgba(255,204,0,.3);background:rgba(255,204,0,.04)}
+.ach.locked{opacity:.3}
+.ach:hover{border-color:var(--b2)}
+.ach-ico{font-size:20px;margin-bottom:7px}
+.ach-nm{font-size:10px;font-weight:600;color:var(--t1);margin-bottom:4px;line-height:1.3}
+.ach-xp{font-family:var(--gm);font-size:8px;color:var(--g1)}
+.ach.earned .ach-xp{color:var(--go)}
+
+/* CTA */
+.cta-s{position:relative;z-index:1;padding:160px 80px;text-align:center;overflow:hidden}
+.cta-rings-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ctar{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid var(--b1);animation:ctar 3s ease-in-out infinite}
+.ctar:nth-child(1){width:320px;height:320px;animation-delay:0s}
+.ctar:nth-child(2){width:520px;height:520px;animation-delay:.4s}
+.ctar:nth-child(3){width:720px;height:720px;animation-delay:.8s}
+.ctar:nth-child(4){width:920px;height:920px;animation-delay:1.2s}
+@keyframes ctar{0%,100%{opacity:.3}50%{opacity:.07}}
+.cta-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.025) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse 65% 65% at 50% 50%,black,transparent)}
+.cta-eye{font-family:var(--gm);font-size:9px;letter-spacing:.26em;color:var(--p1);text-transform:uppercase;margin-bottom:22px;position:relative;z-index:1}
+.cta-h{font-family:var(--gh);font-weight:900;line-height:.88;letter-spacing:.03em;font-size:clamp(50px,8vw,110px);margin-bottom:24px;position:relative;z-index:1}
+.cta-h .l1{display:block;color:var(--t1)}.cta-h .l2{display:block;color:var(--c1);text-shadow:var(--gc1)}
+.cta-p{font-size:15px;color:var(--t2);line-height:1.85;max-width:460px;margin:0 auto 44px;position:relative;z-index:1}
+.cta-btns{display:flex;gap:16px;justify-content:center;position:relative;z-index:1}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1px solid var(--b1);background:var(--abyss);padding:44px 80px}
+footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c1) 35%,var(--p1) 65%,transparent);opacity:.35}
+.ft-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px}
+.ft-logo{display:flex;align-items:center;gap:12px}
+.ft-hex{width:34px;height:34px}
+.ft-bn{font-family:var(--gh);font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--t2)}
+.ft-cp{font-family:var(--gm);font-size:8px;letter-spacing:.1em;color:var(--t4);margin-top:4px}
+.ft-links{display:flex;gap:30px;flex-wrap:wrap}
+.ft-a{font-family:var(--gm);font-size:8px;letter-spacing:.16em;color:var(--t3);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.ft-a:hover{color:var(--c1)}
+
+/* FLOATING HUD */
+.fhud{position:fixed;bottom:28px;right:28px;z-index:800;width:218px;background:rgba(1,4,32,.92);border:1px solid var(--b2);backdrop-filter:blur(24px);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));animation:hudfade 1.2s ease 1s both}
+.fhud::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--c1),var(--p1));opacity:.7}
+@keyframes hudfade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fhud-hd{padding:9px 14px 7px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.fhud-tit{font-family:var(--gm);font-size:8px;letter-spacing:.2em;color:var(--c1);text-transform:uppercase}
+.fhud-live{display:flex;align-items:center;gap:5px;font-family:var(--gm);font-size:7px;color:var(--go)}
+.fhud-dot{width:5px;height:5px;border-radius:50%;background:var(--go);box-shadow:0 0 6px var(--go);animation:blink 1.5s ease infinite}
+.fhud-rows{padding:7px 14px 11px}
+.fhud-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(0,229,255,.04)}
+.fhud-row:last-child{border-bottom:none}
+.fhud-k{font-family:var(--gm);font-size:8px;letter-spacing:.1em;color:var(--t4);text-transform:uppercase}
+.fhud-v{font-family:var(--gh);font-size:11px;font-weight:700;color:var(--c1);transition:color .3s}
+
+@keyframes ff{from{transform:scaleY(1) scaleX(1);opacity:.8}to{transform:scaleY(1.22) scaleX(.87);opacity:1}}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  nav{padding:0 22px}.nav-links{display:none}
+  .s,.s.wide{padding:80px 24px}
+  .sim-grid{grid-template-columns:1fr}.sc.span2{grid-column:span 1}
+  .stg-layout{grid-template-columns:1fr}.rkv{display:none}
+  .cr-grid{grid-template-columns:1fr}
+  .lb-lay{grid-template-columns:1fr}
+  .gam-strip{grid-template-columns:1fr 1fr}.gam-b{border-bottom:1px solid var(--b1)}
+  .xp-grid{grid-template-columns:1fr}
+  .ach-grid{grid-template-columns:repeat(2,1fr)}
+  .cta-s{padding:100px 24px}
+  footer{padding:36px 24px}
+  .fhud{display:none}
+  .hstats{flex-wrap:wrap}.hs{min-width:50%}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="hex-tex"></div>
+<div class="scan-line"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <svg class="logo-hex" viewBox="0 0 44 44" fill="none">
+      <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="none" stroke="#00e5ff" stroke-width="1" opacity=".35"/>
+      <polygon points="22,8 34,15 34,29 22,36 10,29 10,15" fill="none" stroke="#00e5ff" stroke-width=".5" opacity=".15"/>
+      <path d="M22 9L25 17L22 15L19 17Z" fill="#00e5ff"/>
+      <rect x="19.5" y="14.5" width="5" height="11" rx=".5" fill="#010420" stroke="#00e5ff" stroke-width=".6"/>
+      <path d="M19.5 22L16 27L19.5 25.5Z" fill="#00e5ff" opacity=".7"/>
+      <path d="M24.5 22L28 27L24.5 25.5Z" fill="#00e5ff" opacity=".7"/>
+      <ellipse cx="22" cy="26.5" rx="2.5" ry="1.5" fill="#ff2d6b" opacity=".9"/>
+      <ellipse cx="22" cy="28.5" rx="1.6" ry="2.2" fill="#ffcc00" opacity=".85"/>
+      <circle cx="22" cy="2" r="1.4" fill="#00e5ff" opacity=".7"/>
+      <circle cx="40" cy="12" r="1" fill="#00e5ff" opacity=".3"/>
+      <circle cx="40" cy="32" r="1" fill="#00e5ff" opacity=".3"/>
+      <circle cx="22" cy="42" r="1.4" fill="#00e5ff" opacity=".7"/>
+      <circle cx="4" cy="32" r="1" fill="#00e5ff" opacity=".3"/>
+      <circle cx="4" cy="12" r="1" fill="#00e5ff" opacity=".3"/>
+    </svg>
+    <div><div class="logo-name">ROCKET BUILDER</div><div class="logo-tag">Aerospace Simulation Platform</div></div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-a" href="#sims">Simulators</a>
+    <a class="nav-a" href="#stages">Build Stages</a>
+    <a class="nav-a" href="#careers">Careers</a>
+    <a class="nav-a" href="#lb">Leaderboard</a>
+    <a class="nav-a" href="#xp">XP & Levels</a>
+  </div>
+  <div class="nav-r">
+    <div class="status-pill"><div class="sdot"></div>SYSTEMS NOMINAL</div>
+    <a href="#cta" class="nav-btn"><span>LAUNCH MISSION</span></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+  <div class="hero-grid"></div>
+  <div class="hc tl"></div><div class="hc tr"></div><div class="hc bl"></div><div class="hc br"></div>
+  <div class="h-eye">Mission Control · Platform v3.0 · Est. 2025</div>
+  <h1 class="h-title">
+    <span class="h-t1">ENGINEER</span>
+    <span class="h-t2">THE FUTURE<span class="h-t2-glow" aria-hidden="true">THE FUTURE</span></span>
+    <span class="h-t3">OF SPACE</span>
+  </h1>
+  <div class="h-sub">Build · Test · Launch · Repeat</div>
+  <p class="h-desc">The world's most immersive aerospace engineering platform. Build a rocket from <em>individual screws</em> through <em>10 progressive stages</em> — powered by real physics, real procedures, and real aerospace science.</p>
+  <div class="h-btns">
+    <a href="#cta" class="btn-c">Begin Mission</a>
+    <a href="#sims" class="btn-g">Explore Simulators</a>
+  </div>
+  <div class="hstats">
+    <div class="hs"><div class="hsn">6<span class="hsu">+</span></div><div class="hsl">Live simulators</div></div>
+    <div class="hs"><div class="hsn">10</div><div class="hsl">Build stages</div></div>
+    <div class="hs"><div class="hsn">48<span class="hsu">K</span></div><div class="hsl">Active engineers</div></div>
+    <div class="hs"><div class="hsn">100<span class="hsu">%</span></div><div class="hsl">Real physics</div></div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ti"><span class="n">01</span><span class="s">//</span>Landing Burn Simulator</span>
+    <span class="ti"><span class="n">02</span><span class="s">//</span>Go / No-Go Console</span>
+    <span class="ti"><span class="n">03</span><span class="s">//</span>Static Fire Station</span>
+    <span class="ti"><span class="n">04</span><span class="s">//</span>Orbital Maneuver Planner</span>
+    <span class="ti"><span class="n">05</span><span class="s">//</span>Vibration &amp; Acoustic Test</span>
+    <span class="ti"><span class="n">06</span><span class="s">//</span>Reentry Corridor Simulator</span>
+    <span class="ti"><span class="n">07</span><span class="s">//</span>10-Stage Build Progression</span>
+    <span class="ti"><span class="n">08</span><span class="s">//</span>Aerospace Certification Quiz</span>
+    <span class="ti"><span class="n">09</span><span class="s">//</span>Global Engineer Leaderboard</span>
+    <span class="ti"><span class="n">10</span><span class="s">//</span>6 Career Pathways · 16 Achievements</span>
+    <span class="ti"><span class="n">01</span><span class="s">//</span>Landing Burn Simulator</span>
+    <span class="ti"><span class="n">02</span><span class="s">//</span>Go / No-Go Console</span>
+    <span class="ti"><span class="n">03</span><span class="s">//</span>Static Fire Station</span>
+    <span class="ti"><span class="n">04</span><span class="s">//</span>Orbital Maneuver Planner</span>
+    <span class="ti"><span class="n">05</span><span class="s">//</span>Vibration &amp; Acoustic Test</span>
+    <span class="ti"><span class="n">06</span><span class="s">//</span>Reentry Corridor Simulator</span>
+    <span class="ti"><span class="n">07</span><span class="s">//</span>10-Stage Build Progression</span>
+    <span class="ti"><span class="n">08</span><span class="s">//</span>Aerospace Certification Quiz</span>
+    <span class="ti"><span class="n">09</span><span class="s">//</span>Global Engineer Leaderboard</span>
+    <span class="ti"><span class="n">10</span><span class="s">//</span>6 Career Pathways · 16 Achievements</span>
+  </div>
+</div>
+
+<!-- SIMULATORS -->
+<div class="s wide" id="sims" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void))">
+  <div class="sim-hrow rv">
+    <div><div class="stag">Core simulations</div><h2 class="sh">LIVE<br><em>SIMULATORS</em></h2><p class="sp">Every sim runs on actual aerospace equations — the same math used in real mission control.</p></div>
+    <div class="sim-bignr">06</div>
+  </div>
+  <div class="sim-grid rv">
+    <div class="sc cp1"><div class="sc-nr">01</div><div class="sc-ico">🦵</div><div class="sc-nm">Landing Burn</div><div class="sc-d">Control Merlin throttle (70–100% — below that it stalls) to land from 3,000 m at 180 m/s. You must reach exactly 0 m/s at 0 m altitude. The suicide burn has no second chance.</div><div class="sc-tags"><span class="sc-t">Newtonian physics</span><span class="sc-t">Throttle constraint</span></div><div class="sc-wow">You can't hover — the Merlin T/W at 70% is less than 1.0. The math forces you down.</div></div>
+    <div class="sc cp2 span2"><div class="sc-nr">02</div><div class="sc-ico">📡</div><div class="sc-nm">Go / No-Go Launch Console</div><div class="sc-d">Poll 8 real controller stations — GNC, PROP, FTS, Range Safety, Weather, COMM, Payload, Mechanical. Faults inject at random. At T-33 seconds the computers take authority. Every hold costs $50K/min in LOX boil-off.</div><div class="sc-tags"><span class="sc-t">Station authority model</span><span class="sc-t">Fault injection</span><span class="sc-t">Real NASA protocols</span></div><div class="sc-wow">At T-33s humans lose control. The computers decide — no abort possible after that point.</div></div>
+    <div class="sc cp3 span2"><div class="sc-nr">03</div><div class="sc-ico">🔥</div><div class="sc-nm">Static Fire Test Station</div><div class="sc-d">Configure chamber pressure, turbopump RPM, thrust target and burn duration. Three real anomaly types: combustion roughness at 2,200 Hz, turbine temperature spike above 3,600°C, fuel valve pressure drop. Six live sensor gauges.</div><div class="sc-tags"><span class="sc-t">Engine certification</span><span class="sc-t">3 anomaly types</span><span class="sc-t">6-channel telemetry</span></div><div class="sc-wow">Qualification units are destroyed by design — to define the failure mode before the flight unit flies.</div></div>
+    <div class="sc cp4"><div class="sc-nr">04</div><div class="sc-ico">🌍</div><div class="sc-nm">Orbital Planner</div><div class="sc-d">Hohmann transfer math. Tsiolkovsky rocket equation. Drag to GEO — watch the propellant budget consume the spacecraft. Execute three burns in sequence.</div><div class="sc-tags"><span class="sc-t">Real delta-v</span><span class="sc-t">Rocket equation</span></div><div class="sc-wow">GEO requires more Δv than getting to LEO in the first place. Surprises everyone every time.</div></div>
+    <div class="sc cp2"><div class="sc-nr">05</div><div class="sc-ico">📳</div><div class="sc-nm">Vibration Test</div><div class="sc-d">Sweep 20–2000 Hz on four real test articles. SDOF structural dynamics equation calculates live amplification. Hit the natural frequency and watch the response spike past structural limits.</div><div class="sc-tags"><span class="sc-t">SDOF dynamics</span><span class="sc-t">Resonance finder</span></div><div class="sc-wow">Resonance turns a 10g input into a 200g structural response. The equation is exact.</div></div>
+    <div class="sc cp1"><div class="sc-nr">06</div><div class="sc-ico">🛡</div><div class="sc-nm">Reentry Corridor</div><div class="sc-d">The safe window is just 3° wide. Too shallow — skip back to space. Too steep — the heat shield burns through. Dragon, Shuttle, Starship, ballistic warhead — each with real corridor boundaries.</div><div class="sc-tags"><span class="sc-t">Entry physics</span><span class="sc-t">4 vehicle types</span></div><div class="sc-wow">3 degrees. The margin between safe landing and burning up at 1,650°C.</div></div>
+  </div>
+</div>
+
+<!-- STAGES -->
+<div class="s" id="stages">
+  <div class="stg-layout">
+    <div>
+      <div class="stag rv">Build sequence</div>
+      <h2 class="sh rv">FROM<br>SCREWS<br>TO <em>ORBIT</em></h2>
+      <p class="sp rv">Ten stages that mirror how real aerospace programs build launch vehicles. Every stage unlocks a real engineering procedure.</p>
+      <div class="stg-list rv">
+        <div class="stg-row"><div class="stg-n">01</div><div><div class="stg-nm">Basic components</div><div class="stg-d">Nose cone, fairings, interstage, body sections</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">02</div><div><div class="stg-nm">Structural assembly</div><div class="stg-d">Friction stir welding, torque verification, X-ray inspection</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">03</div><div><div class="stg-nm">Fuel system</div><div class="stg-d">Cryogenic LOX/RP-1 tanks, plumbing, pressure valves</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">04</div><div><div class="stg-nm">Engine installation</div><div class="stg-d">Mount Merlin engines on Octaweb, thrust vector actuators</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">05</div><div><div class="stg-nm">Electronics &amp; wiring</div><div class="stg-d">8 km harness, triple-redundant flight computers, sensors</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">06</div><div><div class="stg-nm">Payload integration</div><div class="stg-d">Satellite install, fairing close-out, thermal conditioning</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">07</div><div><div class="stg-nm">Quality testing</div><div class="stg-d">Vibration, acoustic, pressure, leak — every system certified</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">08</div><div><div class="stg-nm">Static fire test</div><div class="stg-d">Full engine burn on test stand — 3,000 sensor channels logged</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">09</div><div><div class="stg-nm">Launch preparation</div><div class="stg-d">Transport, erection, propellant loading, go/no-go poll</div></div><div class="stg-ar">→</div></div>
+        <div class="stg-row"><div class="stg-n">10</div><div><div class="stg-nm">Launch &amp; orbit insertion</div><div class="stg-d">Liftoff · MECO · staging · SECO · payload deploy</div></div><div class="stg-ar">↑</div></div>
+      </div>
+    </div>
+    <div class="rkv rv d2">
+      <div class="rk-rings"><div class="rk-ring"></div><div class="rk-ring"></div></div>
+      <svg width="200" height="540" viewBox="0 0 200 540" style="position:relative;z-index:2">
+        <defs>
+          <linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#010420"/><stop offset="45%" stop-color="#060f3a"/><stop offset="100%" stop-color="#010420"/></linearGradient>
+          <linearGradient id="rf" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#ff2d6b"/><stop offset="45%" stop-color="#ffcc00"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <polygon points="100,10 84,58 116,58" fill="#00e5ff" opacity=".9"/>
+        <rect x="76" y="56" width="48" height="46" rx="1" fill="url(#rb)" stroke="#00e5ff" stroke-width=".6" stroke-opacity=".5"/>
+        <text x="100" y="83" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="#00e5ff" fill-opacity=".45" letter-spacing="2">FAIRING</text>
+        <rect x="80" y="100" width="40" height="18" rx=".5" fill="#010420" stroke="#00e5ff" stroke-width=".4" stroke-opacity=".3"/>
+        <text x="100" y="113" text-anchor="middle" font-family="'Share Tech Mono'" font-size="5" fill="#00e5ff" fill-opacity=".35" letter-spacing="1">AVIONICS</text>
+        <rect x="72" y="116" width="56" height="82" rx="1" fill="url(#rb)" stroke="#00e5ff" stroke-width=".6" stroke-opacity=".3"/>
+        <text x="100" y="162" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="#00e5ff" fill-opacity=".35" letter-spacing="1">UPPER STAGE</text>
+        <rect x="68" y="196" width="64" height="18" rx=".5" fill="#010420" stroke="#7ab8cc" stroke-width=".5" stroke-opacity=".35"/>
+        <text x="100" y="208" text-anchor="middle" font-family="'Share Tech Mono'" font-size="5" fill="#7ab8cc" fill-opacity=".45" letter-spacing="1">INTERSTAGE</text>
+        <rect x="64" y="212" width="72" height="72" rx="1" fill="url(#rb)" stroke="#00e5ff" stroke-width=".5" stroke-opacity=".25"/>
+        <text x="100" y="251" text-anchor="middle" font-family="'Share Tech Mono'" font-size="5.5" fill="#00e5ff" fill-opacity=".3" letter-spacing="1">LOX  -183°C</text>
+        <rect x="64" y="282" width="72" height="78" rx="1" fill="url(#rb)" stroke="#ff2d6b" stroke-width=".5" stroke-opacity=".18"/>
+        <text x="100" y="324" text-anchor="middle" font-family="'Share Tech Mono'" font-size="5.5" fill="#ff2d6b" fill-opacity=".28" letter-spacing="1">RP-1</text>
+        <rect x="40" y="274" width="24" height="26" rx="1" fill="none" stroke="#00e5ff" stroke-width=".8" stroke-opacity=".4"/>
+        <line x1="44" y1="274" x2="44" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="48" y1="274" x2="48" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="52" y1="274" x2="52" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="40" y1="281" x2="64" y2="281" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="40" y1="288" x2="64" y2="288" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="136" y1="274" x2="160" y2="274" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".0"/>
+        <rect x="136" y="274" width="24" height="26" rx="1" fill="none" stroke="#00e5ff" stroke-width=".8" stroke-opacity=".4"/>
+        <line x1="140" y1="274" x2="140" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="144" y1="274" x2="144" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="148" y1="274" x2="148" y2="300" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="136" y1="281" x2="160" y2="281" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <line x1="136" y1="288" x2="160" y2="288" stroke="#00e5ff" stroke-width=".3" stroke-opacity=".3"/>
+        <rect x="60" y="358" width="80" height="16" rx="1" fill="#ff2d6b" fill-opacity=".6" stroke="#ff2d6b" stroke-width=".5"/>
+        <text x="100" y="370" text-anchor="middle" font-family="'Share Tech Mono'" font-size="5.5" fill="#ffcc00" letter-spacing="2">OCTAWEB</text>
+        <line x1="64" y1="366" x2="24" y2="420" stroke="#00e5ff" stroke-width="1.2" stroke-opacity=".5"/>
+        <line x1="24" y1="420" x2="34" y2="421" stroke="#00e5ff" stroke-width="2" stroke-opacity=".5"/>
+        <line x1="136" y1="366" x2="176" y2="420" stroke="#00e5ff" stroke-width="1.2" stroke-opacity=".5"/>
+        <line x1="176" y1="420" x2="166" y2="421" stroke="#00e5ff" stroke-width="2" stroke-opacity=".5"/>
+        <ellipse cx="83" cy="377" rx="7" ry="4.5" fill="#010420" stroke="#ff2d6b" stroke-width=".7"/>
+        <ellipse cx="100" cy="379" rx="9" ry="5.5" fill="#010420" stroke="#ff2d6b" stroke-width=".8"/>
+        <ellipse cx="117" cy="377" rx="7" ry="4.5" fill="#010420" stroke="#ff2d6b" stroke-width=".7"/>
+        <ellipse cx="83" cy="394" rx="6" ry="16" fill="url(#rf)" opacity=".85" style="transform-origin:83px 377px;animation:ff .35s ease-in-out infinite alternate"/>
+        <ellipse cx="100" cy="399" rx="8" ry="22" fill="url(#rf)" opacity=".9" style="transform-origin:100px 379px;animation:ff .42s ease-in-out .1s infinite alternate"/>
+        <ellipse cx="117" cy="394" rx="6" ry="16" fill="url(#rf)" opacity=".85" style="transform-origin:117px 377px;animation:ff .38s ease-in-out .05s infinite alternate"/>
+        <rect x="64" y="212" width="72" height="1.5" fill="#00e5ff" opacity=".35"><animateTransform attributeName="transform" type="translate" from="0,0" to="0,148" dur="3.5s" repeatCount="indefinite"/><animate attributeName="opacity" from=".35" to="0" dur="3.5s" repeatCount="indefinite"/></rect>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- CAREERS -->
+<div class="s wide" id="careers" style="background:linear-gradient(180deg,var(--void),var(--deep),var(--void))">
+  <div class="stag rv">Aerospace pathways</div>
+  <h2 class="sh rv">6 REAL<br><em>CAREERS</em></h2>
+  <p class="sp rv">Learn what each engineering role actually does, what it pays, and how to get there.</p>
+  <div class="cr-grid rv">
+    <div class="cr" data-i="01"><span class="cr-ico">🔥</span><div class="cr-nm">Propulsion</div><div class="cr-role">Engine Design &amp; Test</div><div class="cr-d">Designs engines, turbopumps, and combustion chambers. Every Merlin and Raptor engine started here. Works on Isp, chamber pressure, and nozzle geometry daily.</div><div class="cr-sal">$95K – $160K / yr</div><div class="cr-bar"></div></div>
+    <div class="cr" data-i="02"><span class="cr-ico">🧭</span><div class="cr-nm">GNC</div><div class="cr-role">Guidance, Navigation &amp; Control</div><div class="cr-d">Writes the algorithms that steer the rocket. PID loops, Kalman filters, trajectory optimisation. The suicide burn code is GNC software.</div><div class="cr-sal">$100K – $170K / yr</div><div class="cr-bar"></div></div>
+    <div class="cr" data-i="03"><span class="cr-ico">🏗️</span><div class="cr-nm">Structures</div><div class="cr-role">Loads, Stress &amp; Materials</div><div class="cr-d">Makes sure nothing breaks. FEA on every weld and bracket. Signs off structural margins before any hardware flies. Max-Q survivability is their call.</div><div class="cr-sal">$88K – $150K / yr</div><div class="cr-bar"></div></div>
+    <div class="cr" data-i="04"><span class="cr-ico">💻</span><div class="cr-nm">Avionics</div><div class="cr-role">Flight Computers &amp; Electronics</div><div class="cr-d">Builds the brain of the rocket. Triple-redundant flight computers, embedded C, EMI shielding, and real-time OS. 8 km of wiring is their domain.</div><div class="cr-sal">$95K – $165K / yr</div><div class="cr-bar"></div></div>
+    <div class="cr" data-i="05"><span class="cr-ico">🌍</span><div class="cr-nm">Mission Ops</div><div class="cr-role">Flight Controller &amp; Planning</div><div class="cr-d">Sits in mission control. Monitors one system in real time with full go/no-go authority. The Flight Director has final say — no one overrules them.</div><div class="cr-sal">$85K – $145K / yr</div><div class="cr-bar"></div></div>
+    <div class="cr" data-i="06"><span class="cr-ico">⚙️</span><div class="cr-nm">Manufacturing</div><div class="cr-role">Production &amp; Quality Assurance</div><div class="cr-d">Turns design into hardware. Manufacturing plans, weld qualification, first article inspections. The factory floor is their domain.</div><div class="cr-sal">$80K – $135K / yr</div><div class="cr-bar"></div></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="s" id="lb">
+  <div class="lb-lay">
+    <div>
+      <div class="stag rv">Global ranking</div>
+      <h2 class="sh rv">ENGINEER<br><em>LEADERBOARD</em></h2>
+      <p class="sp rv" style="margin-bottom:40px">48,392 engineers worldwide. Ranked by XP, stage, quiz score, and weekly challenge performance.</p>
+      <div class="lb-panel rv">
+        <div class="lb-head"><div class="lbhd" style="background:var(--g1);box-shadow:0 0 6px var(--g1)"></div><div class="lbhd" style="background:var(--p1);box-shadow:0 0 6px var(--p1)"></div><div class="lbhd" style="background:var(--c1);box-shadow:0 0 6px var(--c1)"></div><div class="lb-htitle">Global leaderboard — all time</div></div>
+        <div class="lb-row"><div class="lb-rk r1">🥇</div><div class="lb-nw"><div class="lb-av" style="background:rgba(83,74,183,.2);color:#afa9ec">PS</div><div><div class="lb-un">Priya Sharma</div><div class="lb-co">INDIA</div></div></div><div class="lb-xp">24,800 XP</div><div class="lb-st">10/10</div></div>
+        <div class="lb-row"><div class="lb-rk r2">🥈</div><div class="lb-nw"><div class="lb-av" style="background:rgba(24,95,165,.2);color:#85b7eb">MC</div><div><div class="lb-un">Marcus Chen</div><div class="lb-co">USA</div></div></div><div class="lb-xp">22,100 XP</div><div class="lb-st">10/10</div></div>
+        <div class="lb-row"><div class="lb-rk r3">🥉</div><div class="lb-nw"><div class="lb-av" style="background:rgba(15,110,86,.2);color:#5dcaa5">AO</div><div><div class="lb-un">Aiden O'Brien</div><div class="lb-co">IRELAND</div></div></div><div class="lb-xp">19,650 XP</div><div class="lb-st">9/10</div></div>
+        <div class="lb-row"><div class="lb-rk rn">#4</div><div class="lb-nw"><div class="lb-av" style="background:rgba(133,79,11,.2);color:#fac775">FA</div><div><div class="lb-un">Fatima Al-Hassan</div><div class="lb-co">UAE</div></div></div><div class="lb-xp">17,200 XP</div><div class="lb-st">9/10</div></div>
+        <div class="lb-row"><div class="lb-rk rn">#5</div><div class="lb-nw"><div class="lb-av" style="background:rgba(59,109,17,.2);color:#97c459">JM</div><div><div class="lb-un">Jonas Müller</div><div class="lb-co">GERMANY</div></div></div><div class="lb-xp">15,800 XP</div><div class="lb-st">8/10</div></div>
+        <div class="lb-row lb-you"><div class="lb-rk rn">#1,247</div><div class="lb-nw"><div class="lb-av" style="background:rgba(0,229,255,.08);color:var(--c1)">YOU</div><div><div class="lb-un">Your position</div><div class="lb-co">—</div></div></div><div class="lb-xp" style="color:rgba(255,204,0,.35)">2,450 XP</div><div class="lb-st">3/10</div></div>
+      </div>
+    </div>
+    <div class="lb-side rv d2" style="padding-top:6px">
+      <div style="font-family:var(--gm);font-size:8px;letter-spacing:.2em;color:var(--t3);text-transform:uppercase;margin-bottom:10px">// Your global rank</div>
+      <div class="lb-rank-big">#1,247</div>
+      <div class="lb-rank-sub" style="margin-bottom:36px">of 48,392 engineers worldwide</div>
+      <div class="mini-grid" style="margin-bottom:16px">
+        <div class="mini-c"><div class="mini-l">Total XP</div><div class="mini-v" style="color:var(--g1)">2,450</div></div>
+        <div class="mini-c"><div class="mini-l">Stage</div><div class="mini-v" style="color:var(--c1)">3<span style="font-size:14px;color:var(--t4)">/10</span></div></div>
+        <div class="mini-c"><div class="mini-l">Sims done</div><div class="mini-v" style="color:var(--p1)">4</div></div>
+        <div class="mini-c"><div class="mini-l">Quiz acc.</div><div class="mini-v" style="color:var(--v1)">78%</div></div>
+      </div>
+      <div class="wc-card">
+        <div class="wc-tag">Weekly Challenge</div>
+        <div class="wc-nm">Land Under 1.5 m/s</div>
+        <div class="wc-d">Precision landing in the Suicide Burn simulator. Top 10 engineers earn a 2× XP multiplier for the full week. 5 days remaining.</div>
+        <div class="wc-bar-bg"><div class="wc-bar"></div></div>
+        <div class="wc-meta"><span>4,821 participants</span><span>5 days left</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GAMIFICATION STRIP -->
+<div class="gam-strip">
+  <div class="gam-b rv"><div class="gam-n c1">48<span style="font-size:32px">K</span></div><div class="gam-l">Active Engineers</div></div>
+  <div class="gam-b rv d1"><div class="gam-n p1">6</div><div class="gam-l">Live Simulators</div></div>
+  <div class="gam-b rv d2"><div class="gam-n v1">16</div><div class="gam-l">Achievement Badges</div></div>
+  <div class="gam-b rv d3"><div class="gam-n g1">100<span style="font-size:32px">%</span></div><div class="gam-l">Real Physics</div></div>
+</div>
+
+<!-- XP & LEARNING -->
+<div class="s" id="xp" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void))">
+  <div class="stag rv">Progress system</div>
+  <h2 class="sh rv">XP · LEVELS<br>&amp; <em>ACHIEVEMENTS</em></h2>
+  <p class="sp rv">Every action earns XP. Ten engineer levels from Launchpad Cadet to Master Aerospace Engineer.</p>
+  <div class="xp-grid rv" style="margin-top:52px">
+    <div class="xp-card">
+      <div class="xp-card-title">Engineer levels</div>
+      <div class="lv-list">
+        <div class="lv-item"><div class="lv-num">L1</div><div class="lv-nm">Launchpad Cadet</div><div class="lv-xp">0 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L2</div><div class="lv-nm">Assembly Technician</div><div class="lv-xp">500 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L3</div><div class="lv-nm">Systems Engineer</div><div class="lv-xp">1,200 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L4</div><div class="lv-nm">Propulsion Technician</div><div class="lv-xp">2,500 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L5</div><div class="lv-nm">Flight Engineer</div><div class="lv-xp">4,500 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L6</div><div class="lv-nm">Mission Specialist</div><div class="lv-xp">7,000 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L7</div><div class="lv-nm">GNC Engineer</div><div class="lv-xp">10,000 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L8</div><div class="lv-nm">Senior Engineer</div><div class="lv-xp">14,000 XP</div></div>
+        <div class="lv-item"><div class="lv-num">L9</div><div class="lv-nm">Chief Engineer</div><div class="lv-xp">19,000 XP</div></div>
+        <div class="lv-item" style="border-color:rgba(255,204,0,.3);background:rgba(255,204,0,.03)"><div class="lv-num" style="color:var(--g1)">L10</div><div class="lv-nm" style="color:var(--g1)">Master Aerospace Engineer</div><div class="lv-xp">25,000 XP</div></div>
+      </div>
+    </div>
+    <div class="xp-card">
+      <div class="xp-card-title">Achievement badges</div>
+      <div class="ach-grid">
+        <div class="ach earned"><div class="ach-ico">📚</div><div class="ach-nm">First Lesson</div><div class="ach-xp">+100 XP ✓</div></div>
+        <div class="ach earned"><div class="ach-ico">🦵</div><div class="ach-nm">Soft Touchdown</div><div class="ach-xp">+400 XP ✓</div></div>
+        <div class="ach earned"><div class="ach-ico">🚀</div><div class="ach-nm">Flight Director</div><div class="ach-xp">+300 XP ✓</div></div>
+        <div class="ach earned"><div class="ach-ico">🧠</div><div class="ach-nm">Brain Check</div><div class="ach-xp">+200 XP ✓</div></div>
+        <div class="ach locked"><div class="ach-ico">🔥</div><div class="ach-nm">Engine Certified</div><div class="ach-xp">+300 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">🌍</div><div class="ach-nm">Orbital Mechanic</div><div class="ach-xp">+350 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">📳</div><div class="ach-nm">Resonance Found</div><div class="ach-xp">+250 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">🛡</div><div class="ach-nm">Heat Shield Held</div><div class="ach-xp">+300 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">⭐</div><div class="ach-nm">Halfway There</div><div class="ach-xp">+500 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">⚡</div><div class="ach-nm">On A Roll</div><div class="ach-xp">+300 XP</div></div>
+        <div class="ach locked"><div class="ach-ico">🎮</div><div class="ach-nm">Sim Ace</div><div class="ach-xp">+500 XP</div></div>
+        <div class="ach locked" style="border-color:rgba(255,204,0,.2)"><div class="ach-ico">🏆</div><div class="ach-nm">Master Engineer</div><div class="ach-xp">+1000 XP</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-s" id="cta">
+  <div class="cta-grid"></div>
+  <div class="cta-rings-bg"><div class="ctar"></div><div class="ctar"></div><div class="ctar"></div><div class="ctar"></div></div>
+  <div class="cta-eye rv">T-Minus Zero — All Systems Go</div>
+  <h2 class="cta-h rv"><span class="l1">READY TO</span><span class="l2">ENGINEER SPACE?</span></h2>
+  <p class="cta-p rv">Start with Stage 1. Install your first component. Every rocket in history began with a single part. Yours starts right now.</p>
+  <div class="cta-btns rv">
+    <a href="#" class="btn-c" onclick="alert('🚀 Rocket Builder — Deploy your Next.js + PostgreSQL + Three.js stack to go live. Full backend code and architecture document included!')">Begin Mission</a>
+    <a href="#sims" class="btn-g">Explore Simulators</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-in">
+    <div class="ft-logo">
+      <svg class="ft-hex" viewBox="0 0 34 34" fill="none">
+        <polygon points="17,1.5 31,9.5 31,24.5 17,32.5 3,24.5 3,9.5" fill="none" stroke="#00e5ff" stroke-width=".8" opacity=".35"/>
+        <path d="M17 7L19 13L17 11.5L15 13Z" fill="#00e5ff"/>
+        <rect x="15.2" y="11.2" width="3.6" height="9" fill="#010420" stroke="#00e5ff" stroke-width=".5"/>
+        <path d="M15.2 18L12.5 22L15.2 20.5Z" fill="#00e5ff" opacity=".6"/>
+        <path d="M18.8 18L21.5 22L18.8 20.5Z" fill="#00e5ff" opacity=".6"/>
+        <ellipse cx="17" cy="21" rx="2" ry="1.2" fill="#ff2d6b" opacity=".85"/>
+        <ellipse cx="17" cy="23" rx="1.3" ry="1.8" fill="#ffcc00" opacity=".8"/>
+      </svg>
+      <div><div class="ft-bn">ROCKET BUILDER</div><div class="ft-cp">© 2025 Rocket Builder Platform · Aerospace Simulation Technology</div></div>
+    </div>
+    <div class="ft-links">
+      <a class="ft-a" href="#sims">Simulators</a>
+      <a class="ft-a" href="#stages">Build Stages</a>
+      <a class="ft-a" href="#careers">Careers</a>
+      <a class="ft-a" href="#lb">Leaderboard</a>
+      <a class="ft-a" href="#xp">XP &amp; Levels</a>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING HUD -->
+<div class="fhud">
+  <div class="fhud-hd"><div class="fhud-tit">Mission Telemetry</div><div class="fhud-live"><div class="fhud-dot"></div>LIVE</div></div>
+  <div class="fhud-rows">
+    <div class="fhud-row"><div class="fhud-k">Altitude</div><div class="fhud-v" id="h-alt">0 km</div></div>
+    <div class="fhud-row"><div class="fhud-k">Velocity</div><div class="fhud-v" id="h-vel">0 m/s</div></div>
+    <div class="fhud-row"><div class="fhud-k">Stage</div><div class="fhud-v" id="h-stage">1 / 10</div></div>
+    <div class="fhud-row"><div class="fhud-k">T/W Ratio</div><div class="fhud-v" id="h-tw">0.00</div></div>
+    <div class="fhud-row"><div class="fhud-k">Status</div><div class="fhud-v" id="h-status">STANDBY</div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+  function init(){pts=[];const n=Math.min(90,Math.floor(W*H/16000));for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.1+.3,a:Math.random()*.65+.08})}
+  function draw(){ctx.clearRect(0,0,W,H);for(let i=0;i<pts.length;i++){const p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,229,255,${p.a})`;ctx.fill();for(let j=i+1;j<pts.length;j++){const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(0,229,255,${.055*(1-d/130)})`;ctx.lineWidth=.4;ctx.stroke()}}}requestAnimationFrame(draw)}
+  resize();init();window.addEventListener('resize',()=>{resize();init()});requestAnimationFrame(draw);
+})();
+
+const rvs=document.querySelectorAll('.rv');
+const ro=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')})},{threshold:.1});
+rvs.forEach(el=>ro.observe(el));
+
+(function(){
+  const ph=['STANDBY','FUELING','LOX LOAD','T-MINUS 10','IGNITION','LIFTOFF','MAX-Q','MECO','STAGING','ORBIT'];
+  const col={STANDBY:'#00e5ff',FUELING:'#ffcc00','LOX LOAD':'#ffcc00','T-MINUS 10':'#ffcc00',IGNITION:'#ff2d6b',LIFTOFF:'#ff2d6b','MAX-Q':'#ff2d6b',MECO:'#00ffaa',STAGING:'#00ffaa',ORBIT:'#00ffaa'};
+  let pi=0,alt=0,vel=0,stg=1;
+  setInterval(()=>{pi=(pi+1)%ph.length;const p=ph[pi];if(pi>=4){alt+=Math.round(Math.random()*95+25);vel+=Math.round(Math.random()*60+20)}if(pi===0){alt=0;vel=0}if(pi===7)stg=Math.min(10,stg+1);const tw=(pi>=4&&pi<=7)?(0.82+Math.random()*.38).toFixed(2):'0.00';document.getElementById('h-alt').textContent=alt.toLocaleString()+' km';document.getElementById('h-vel').textContent=vel.toLocaleString()+' m/s';document.getElementById('h-stage').textContent=stg+' / 10';document.getElementById('h-tw').textContent=tw;const sv=document.getElementById('h-status');sv.textContent=p;sv.style.color=col[p]||'#00e5ff'},2100);
+})();
+
+document.addEventListener('mousemove',e=>{
+  const rings=document.querySelector('.rings');
+  if(!rings)return;
+  const dx=(e.clientX/innerWidth-.5)*24,dy=(e.clientY/innerHeight-.5)*24;
+  rings.style.transform=`translate(calc(-50% + ${dx}px),calc(-55% + ${dy}px))`;
+});
+</script>
+</body>
+</html>
